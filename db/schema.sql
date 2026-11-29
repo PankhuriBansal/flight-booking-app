@@ -4,6 +4,7 @@ CREATE TABLE users (
   name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
   password_hash TEXT,
+  is_admin BOOLEAN NOT NULL DEFAULT false,
   created_at TIMESTAMP DEFAULT now()
 );
 

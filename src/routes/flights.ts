@@ -6,7 +6,7 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { HttpError, pgErrorCode } from "../errors.js";
 import { parsePagination, buildMeta } from "../pagination.js";
 import { flightSchema } from "../schemas.js";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, requireAdmin } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -68,6 +68,7 @@ router.get(
 router.post(
   "/",
   requireAuth,
+  requireAdmin,
   validateBody(flightSchema),
   asyncHandler(async (req, res) => {
     const { origin, destination, departure_time, price } =
@@ -84,6 +85,7 @@ router.post(
 router.put(
   "/:id",
   requireAuth,
+  requireAdmin,
   validateBody(flightSchema),
   asyncHandler(async (req, res) => {
     const id = requireId(req.params.id);
@@ -104,6 +106,7 @@ router.put(
 router.delete(
   "/:id",
   requireAuth,
+  requireAdmin,
   asyncHandler(async (req, res) => {
     const id = requireId(req.params.id);
 

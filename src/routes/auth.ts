@@ -10,6 +10,7 @@ import { HttpError, pgErrorCode } from "../errors.js";
 import { signUpSchema, loginSchema } from "../schemas.js";
 import { JWT_SECRET, JWT_EXPIRES_IN, BCRYPT_ROUNDS } from "../config.js";
 import { requireAuth, authUser } from "../middleware/auth.js";
+import { loginLimiter, signupLimiter } from "../middleware/rateLimit.js";
 
 // Schema se hi type nikalte hain, alag se likhna nahi padta
 type SignupInput = z.infer<typeof signUpSchema>;
@@ -35,6 +36,7 @@ function signToken(userId: number): string {
 
 router.post(
   "/signup",
+  signupLimiter,
   validateBody(signUpSchema),
   asyncHandler(async (req, res) => {
     const { name, email, password } = req.body as SignupInput;
@@ -61,6 +63,7 @@ router.post(
 
 router.post(
   "/login",
+  loginLimiter,
   validateBody(loginSchema),
   asyncHandler(async (req, res) => {
     const { email, password } = req.body as LoginInput;

@@ -9,7 +9,24 @@ import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
 import authRouter from "./routes/auth.js";
 
+import helmet from "helmet";
+import cors from "cors";
+import { CORS_ORIGIN } from "./config.js";
+import { apiLimiter } from "./middleware/rateLimit.js";
+
 const app = express();
+app.use(helmet());
+app.use(
+  cors({
+    origin: CORS_ORIGIN,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    maxAge: 600,
+  }),
+);
+
+app.use(express.json({ limit: "10kb" }));
+
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
@@ -31,9 +48,8 @@ app.use("/bookings", bookingsRouter);
 app.use(notFound);
 app.use(errorHandler);
 
+app.use(apiLimiter);
+
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
-// { "name": "Test Two", "email": "Test2@Example.com", "password": "secret1234" }
-
-// { "name": "Test second", "email": "Testpankhuri@Example.com", "password": "secret1234" }

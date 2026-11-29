@@ -3,7 +3,7 @@ import { pool } from "../db.js";
 import type { User, NewUser, UserBooking } from "../types.js";
 import { validateBody, requireId } from "../middleware/validate.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
-import { requireAuth, requireSelf } from "../middleware/auth.js";
+import { requireAuth, requireSelf, requireAdmin } from "../middleware/auth.js";
 import { HttpError, pgErrorCode } from "../errors.js";
 import { userSchema } from "../schemas.js";
 
@@ -11,6 +11,7 @@ const router = Router();
 
 router.get(
   "/",
+  requireAdmin,
   asyncHandler(async (_req, res) => {
     const result = await pool.query<User>(
       "SELECT id, name, email, created_at FROM users ORDER BY id",

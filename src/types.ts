@@ -61,5 +61,6 @@ export type UserBooking = Pick<
 export type AuthUser = {
   id: number;
   name: string;
-  email: string
+  email: string;
+  is_admin: boolean
 };

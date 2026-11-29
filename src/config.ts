@@ -12,3 +12,10 @@ if (!secret || secret.length < 32) {
 export const JWT_SECRET: string = secret;
 export const JWT_EXPIRES_IN = "1h";
 export const BCRYPT_ROUNDS = 12;
+
+export const CORS_ORIGIN: string[] = (
+  process.env.CORS_ORIGIN ?? "http://localhost:3001"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);

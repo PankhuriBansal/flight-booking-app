@@ -1,4 +1,4 @@
-import type { Request } from "express";
+import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
 import { pool } from "../db.js";
@@ -39,7 +39,7 @@ export const requireAuth = asyncHandler(async (req, _res, next) => {
 
   // User abhi bhi exist karta hai? (delete hua ho to token bekaar)
   const result = await pool.query<AuthUser>(
-    "SELECT id, name, email FROM users WHERE id = $1 ",
+    "SELECT id, name, email, is_admin FROM users WHERE id = $1 ",
     [userId],
   );
   if (result.rows.length === 0) {
@@ -61,4 +61,15 @@ export function requireSelf(req: Request, id: number): void {
   if (authUser(req).id !== id) {
     throw new HttpError(403, "Forbidden");
   }
+}
+
+export function requireAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  if (!authUser(req).is_admin) {
+    throw new HttpError(403, "Admin access required");
+  }
+  next();
 }
