@@ -51,6 +51,6 @@ export const flightSchema = z
   });
 
 export const bookingSchema = z.object({
-  user_id: z.number().int().positive("user_id must be a positive number"),
+  //   user_id: z.number().int().positive("user_id must be a positive number"),
   flight_id: z.number().int().positive("flight_id must be a positive number"),
 });

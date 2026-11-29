@@ -33,7 +33,7 @@ export type Booking = {
   created_at: Date;
 };
 
-export type NewBooking = Pick<Booking, "user_id" | "flight_id">;
+export type NewBooking = Pick<Booking, "flight_id">;
 
 export type BookingDetails = {
   booking_id: number;
@@ -57,3 +57,9 @@ export type UserBooking = Pick<
   | "departure_time"
   | "price"
 >;
+
+export type AuthUser = {
+  id: number;
+  name: string;
+  email: string
+};

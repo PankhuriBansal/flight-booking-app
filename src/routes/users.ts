@@ -3,6 +3,7 @@ import { pool } from "../db.js";
 import type { User, NewUser, UserBooking } from "../types.js";
 import { validateBody, requireId } from "../middleware/validate.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
+import { requireAuth, requireSelf } from "../middleware/auth.js";
 import { HttpError, pgErrorCode } from "../errors.js";
 import { userSchema } from "../schemas.js";
 
@@ -11,7 +12,6 @@ const router = Router();
 router.get(
   "/",
   asyncHandler(async (_req, res) => {
-    console.log(">>> USERS GET / HIT <<<");
     const result = await pool.query<User>(
       "SELECT id, name, email, created_at FROM users ORDER BY id",
     );
@@ -23,6 +23,7 @@ router.get(
   "/:id",
   asyncHandler(async (req, res) => {
     const id = requireId(req.params.id);
+    requireSelf(req, id);
     const result = await pool.query<User>(
       "SELECT id, name, email, created_at FROM users WHERE id = $1",
       [id],
@@ -34,32 +35,33 @@ router.get(
   }),
 );
 
-router.post(
-  "/",
-  validateBody(userSchema),
-  asyncHandler(async (req, res) => {
-    const { name, email } = req.body as NewUser;
+// router.post(
+//   "/",
+//   validateBody(userSchema),
+//   asyncHandler(async (req, res) => {
+//     const { name, email } = req.body as NewUser;
 
-    try {
-      const result = await pool.query<User>(
-        "INSERT INTO users (name, email) VALUES ($1, $2) RETURNING id, name, email, created_at",
-        [name, email],
-      );
-      res.status(201).json(result.rows[0]);
-    } catch (err) {
-      if (pgErrorCode(err) === "23505") {
-        throw new HttpError(409, "Email already exists");
-      }
-      throw err;
-    }
-  }),
-);
+//     try {
+//       const result = await pool.query<User>(
+//         "INSERT INTO users (name, email) VALUES ($1, $2) RETURNING id, name, email, created_at",
+//         [name, email],
+//       );
+//       res.status(201).json(result.rows[0]);
+//     } catch (err) {
+//       if (pgErrorCode(err) === "23505") {
+//         throw new HttpError(409, "Email already exists");
+//       }
+//       throw err;
+//     }
+//   }),
+// );
 
 router.put(
   "/:id",
   validateBody(userSchema),
   asyncHandler(async (req, res) => {
     const id = requireId(req.params.id);
+    requireSelf(req, id);
     const { name, email } = req.body as NewUser;
 
     try {
@@ -84,6 +86,7 @@ router.delete(
   "/:id",
   asyncHandler(async (req, res) => {
     const id = requireId(req.params.id);
+    requireSelf(req, id);
 
     try {
       const result = await pool.query<User>(
@@ -107,7 +110,7 @@ router.get(
   "/:id/bookings",
   asyncHandler(async (req, res) => {
     const id = requireId(req.params.id);
-
+    requireSelf(req, id);
     const user = await pool.query("SELECT id FROM users WHERE id = $1", [id]);
     if (user.rows.length === 0) {
       throw new HttpError(404, "User not found");

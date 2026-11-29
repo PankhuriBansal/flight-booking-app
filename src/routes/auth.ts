@@ -9,6 +9,7 @@ import { asyncHandler } from "../middleware/asyncHandler.js";
 import { HttpError, pgErrorCode } from "../errors.js";
 import { signUpSchema, loginSchema } from "../schemas.js";
 import { JWT_SECRET, JWT_EXPIRES_IN, BCRYPT_ROUNDS } from "../config.js";
+import { requireAuth, authUser } from "../middleware/auth.js";
 
 // Schema se hi type nikalte hain, alag se likhna nahi padta
 type SignupInput = z.infer<typeof signUpSchema>;
@@ -87,6 +88,14 @@ router.post(
         created_at: row.created_at,
       },
     });
+  }),
+);
+
+router.get(
+  "/me",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    res.json(authUser(req));
   }),
 );
 
