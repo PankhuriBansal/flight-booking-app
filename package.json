@@ -16,7 +16,9 @@
     "llm-chat": "tsx src/scripts/chatCli.ts",
     "llm-stream": "tsx src/scripts/streamDemo.ts",
     "llm-parse": "tsx src/scripts/parseSearchDemo.ts",
-    "llm-eval": "tsx src/scripts/parseSearchEval.ts"
+    "llm-eval": "tsx src/scripts/parseSearchEval.ts",
+    "llm-redteam": "tsx src/scripts/redTeam.ts",
+    "smoke": "tsx src/scripts/smokeTest.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,94 @@
+name: API CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: typecheck, build, smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: flight_booking
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d flight_booking"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Sirf CI ke throwaway values. Asli secrets yahan kabhi nahi.
+    env:
+      PORT: "3000"
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: flight_booking
+      JWT_SECRET: ci-only-throwaway-value-not-used-anywhere-else-0123456789
+      CORS_ORIGIN: http://localhost:3001
+      RATE_LIMIT_DISABLED: "false"
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+      - name: Load schema and seed data
+        env:
+          PGPASSWORD: postgres
+        run: >
+          psql -h localhost -U postgres -d flight_booking
+          -v ON_ERROR_STOP=1
+          -f db/schema.sql -f db/seed.sql
+
+      - name: Start API in background
+        run: |
+          node dist/index.js > api.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:3000/health/ready > /dev/null; then
+              echo "API is ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "API did not become ready"
+          cat api.log
+          exit 1
+
+      - name: Smoke test
+        run: npm run smoke
+
+      - name: Show API log on failure
+        if: failure()
+        run: cat api.log
+
+  docker-build:
+    name: docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t flight-api:ci .
