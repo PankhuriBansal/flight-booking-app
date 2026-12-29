@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { Pool, types } from "pg";
-import type {PoolClient} from "pg"
+import type { PoolClient } from "pg";
 
 // 1700 = NUMERIC ka type id. Isse price number ban ke aayega, string nahi
 types.setTypeParser(1700, (val: string) => parseFloat(val));
@@ -11,6 +11,11 @@ export const pool = new Pool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+});
+
+// Postgres restart ho to idle connection error se poora process na gire
+pool.on("error", (err) => {
+  console.error("Unexpected idle database client error:", err.message);
 });
 
 export async function withTransaction<T>(

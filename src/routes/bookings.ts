@@ -1,6 +1,11 @@
 import { Router } from "express";
 import { pool, withTransaction } from "../db.js";
-import type { Booking, NewBooking, BookingDetails } from "../types.js";
+import type {
+  Booking,
+  NewBooking,
+  BookingDetails,
+  BookingStatus,
+} from "../types.js";
 import { validateBody, requireId } from "../middleware/validate.js";
 import { asyncHandler } from "../middleware/asyncHandler.js";
 import { requireAuth, authUser } from "../middleware/auth.js";
@@ -23,12 +28,30 @@ const DETAILS_SQL = `
   JOIN flights f ON b.flight_id = f.id
 `;
 
-// Sirf logged-in user ki apni bookings
+// Sirf logged-in user ki apni bookings, newest first, optional ?status=confirmed|cancelled
 router.get(
   "/",
   asyncHandler(async (req, res) => {
     const user = authUser(req);
     const { page, limit, offset } = parsePagination(req.query);
+
+    const raw = req.query.status;
+    let status: BookingStatus | undefined;
+    if (raw === "confirmed" || raw === "cancelled") {
+      status = raw;
+    } else if (raw !== undefined) {
+      throw new HttpError(400, "status must be confirmed or canceled");
+    }
+
+    const conditions = ["b.user_id = $1"];
+    const values: (number | string)[] = [user.id];
+
+    if (status) {
+      values.push(status);
+      conditions.push(`b.status = $${values.length}`);
+    }
+
+    const where = `WHERE ${conditions.join(" AND ")}`;
 
     const [countResult, dataResult] = await Promise.all([
       pool.query<{ total: number }>(

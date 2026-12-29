@@ -1,0 +1,46 @@
+name: flight-booking
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD missing in .env}
+      POSTGRES_DB: flight_booking
+    ports:
+      # Local Windows Postgres 5432 par hai, isliye container ka DB 5433 par
+      - "5433:5432"
+    volumes:
+      # Postgres 18+: data /var/lib/postgresql ke andar version folder mein jaata hai
+      - pgdata:/var/lib/postgresql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      # -h 127.0.0.1: init ke dauran temporary server ko "ready" na maane
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d flight_booking"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  api:
+    build: .
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "3000"
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD missing in .env}
+      DB_NAME: flight_booking
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET missing in .env}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3001}
+      RATE_LIMIT_DISABLED: ${RATE_LIMIT_DISABLED:-false}
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

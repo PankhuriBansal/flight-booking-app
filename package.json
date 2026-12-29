@@ -11,7 +11,12 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "practice": "tsx src/practice.ts",
-    "race-test": "tsx src/scripts/raceTest.ts"
+    "race-test": "tsx src/scripts/raceTest.ts",
+    "llm-hello": "tsx src/scripts/helloLlm.ts",
+    "llm-chat": "tsx src/scripts/chatCli.ts",
+    "llm-stream": "tsx src/scripts/streamDemo.ts",
+    "llm-parse": "tsx src/scripts/parseSearchDemo.ts",
+    "llm-eval": "tsx src/scripts/parseSearchEval.ts"
   },
   "keywords": [],
   "author": "",
@@ -27,6 +32,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@google/genai": "^3.8.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^18.0.9",
