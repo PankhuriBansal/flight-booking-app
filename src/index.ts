@@ -16,7 +16,7 @@ import bookingsRouter from "./routes/bookings.js";
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const x: number = "hello";
+// const x: number = "hello";
 
 app.use(helmet());
 app.use(
